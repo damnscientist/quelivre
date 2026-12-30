@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Quelivre</title>
+  <path d="M9 10a7 7 0 0 1 7-7h36a4 4 0 0 1 4 4v50a4 4 0 0 1-4 4H16a7 7 0 0 1-7-7z" fill="#7c2a30"/>
+  <path d="M16 51h40v6H16a3 3 0 0 1 0-6z" fill="#f6f1e7"/>
+  <path d="M18 3h34a4 4 0 0 1 4 4v44H18z" fill="#b4434a"/>
+  <path d="M28.500 20.500a8.500 8.500 0 1 1 12.500 7.500c-3 1.700-4 3.300-4 6" fill="none" stroke="#fffdf8" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="37" cy="42.500" r="3.700" fill="#fffdf8"/>
+</svg>

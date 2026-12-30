@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quelivre</title>
+<link rel="icon" type="image/svg+xml" href="__ICON__">
+<style>
+:root { color-scheme:light dark; --bg:#f6f1e7; --card:#fffdf8; --ink:#2b2420; --soft:#6a5e54; --line:#d9cdb8; --empty:#cbbda5; --edge:#8f8371; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#17151a; --card:#221f27; --ink:#eee8de; --soft:#a49b92; --line:#3d3745; --empty:#4d4657; --edge:#776f88; }
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,sans-serif; }
+main, header { max-width:1100px; margin:auto; padding:0 20px; }
+header { padding-top:36px; }
+h1, h2, h3, .big { font-family:Georgia,"Iowan Old Style",serif; font-weight:600; }
+h1, .bar h2 { font-size:2.3rem; margin:0; } h1 a { display:inline-flex; align-items:center; gap:12px; color:inherit; text-decoration:none; }
+.logo { width:44px; height:44px; }
+#status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.soft { color:var(--soft); }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 28px; align-items:center; }
+nav a, button { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--edge);
+  border-radius:99px; padding:6px 18px; text-decoration:none; cursor:pointer; }
+nav a:hover, button:not(:disabled):hover, .group:hover { border-color:var(--ink); }
+button:disabled { opacity:.5; cursor:default; }
+nav a.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+input { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--edge);
+  border-radius:99px; padding:6px 18px; margin-left:auto; flex:0 1 270px; min-width:0; }
+main { padding-bottom:80px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(235px,1fr)); gap:18px; }
+.genre { position:relative; overflow:hidden; height:250px; padding:18px 18px 0 26px; border-radius:6px 16px 16px 6px;
+  color:#fff; text-decoration:none; background:hsl(var(--h) 42% 34%);
+  box-shadow:inset 9px 0 0 rgb(0 0 0/.22), 0 6px 18px rgb(0 0 0/.14); }
+.genre .big { display:block; font-size:1.5rem; line-height:1.2; }
+.genre small { opacity:.9; }
+.fan { position:absolute; left:26px; right:18px; top:96px; display:flex; justify-content:center; }
+.fan .cover { width:50%; flex:none; margin:0 -10%; transition:transform .2s; }
+.fan .cover:nth-child(1) { transform:translateY(14px) rotate(-7deg); }
+.fan .cover:nth-child(2) { z-index:1; }
+.fan .cover:nth-child(3) { transform:translateY(14px) rotate(7deg); }
+.fan .cover:only-child { transform:none; }
+.genre:hover .cover:nth-child(1) { transform:translate(-5px,4px) rotate(-10deg); }
+.genre:hover .cover:nth-child(2) { transform:translateY(-10px); }
+.genre:hover .cover:nth-child(3) { transform:translate(5px,4px) rotate(10deg); }
+.cover { display:block; aspect-ratio:5/8; width:100%; object-fit:cover; border-radius:2px 5px 5px 2px;
+  background:var(--line); box-shadow:0 1px 2px rgb(0 0 0/.3), 0 5px 14px rgb(0 0 0/.22); }
+.cover.none { display:flex; overflow-wrap:anywhere; align-items:center; justify-content:center; padding:8px; overflow:hidden; text-align:center;
+  font:600 .8rem/1.25 Georgia,serif; color:var(--ink); }
+.shelf { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:26px 22px; align-items:start; }
+.tile { display:block; padding:0; border:0; border-radius:5px; background:none; text-align:left; font-size:.85rem; line-height:1.35; }
+.tile .cover { margin-bottom:10px; transition:transform .15s; }
+.tile:hover .cover { transform:translateY(-4px); }
+.tile { overflow-wrap:anywhere; }
+.clamp { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.tile b { font-weight:600; }
+.tile { position:relative; }
+.tile.read .cover { opacity:.45; }
+.all-read .cover { opacity:1 !important; }
+.all-read .badge { display:none; }
+.badge { position:absolute; top:8px; left:8px; padding:2px 9px; border-radius:99px; background:#2f6b3f; color:#fff; font-size:.75rem; font-weight:600; }
+.note { margin-top:28px; }
+[tabindex="-1"]:focus { outline:none; }
+.mark { margin-top:14px; }
+.mark.done { background:#2f6b3f; border-color:#2f6b3f; color:#fff; }
+#toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); padding:10px 20px;
+  border-radius:12px; background:var(--ink); color:var(--bg); box-shadow:0 6px 24px rgb(0 0 0/.35); }
+#toast:empty { display:none; }
+.book { display:flex; gap:24px; align-items:flex-start; }
+.book > .cover { width:170px; flex:none; }
+.book > div { min-width:0; }
+.book .big { font-size:1.5rem; line-height:1.25; overflow-wrap:anywhere; }
+.link { padding:0; border:0; border-radius:3px; background:none; color:inherit; text-align:left; text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--empty); }
+.book p { margin-top:10px; max-width:65ch; }
+dialog { margin:auto; width:min(680px,calc(100vw - 32px)); max-height:calc(100vh - 32px); padding:0; border:0; border-radius:16px;
+  background:var(--card); color:var(--ink); box-shadow:0 20px 60px rgb(0 0 0/.4); }
+#sheet-body { padding:26px; }
+dialog::backdrop { background:rgb(20 15 12/.6); }
+dialog form { float:right; margin:-12px -12px 0 8px; }
+dialog form button { width:36px; height:36px; padding:0; }
+:focus-visible { outline:3px solid #4a7bd0; outline-offset:3px; }
+.bar { display:flex; flex-wrap:wrap; gap:12px; align-items:baseline; justify-content:space-between; margin-bottom:18px; }
+.group { background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:8px; }
+details.group > summary { padding:8px 18px; cursor:pointer; display:flex; align-items:center; gap:14px; }
+details.group > summary::before { content:"▸"; color:var(--soft); }
+details.group[open] > summary::before { content:"▾"; }
+summary .cover { width:32px; flex:none; border-radius:2px; box-shadow:0 1px 3px rgb(0 0 0/.3); }
+summary .cover.none { font-size:0; }
+summary .name { flex:1; min-width:0; }
+details .shelf { border-top:1px solid var(--line); padding:20px 18px 22px; }
+h2, h3 { font-size:1.15rem; margin:26px 0 10px; }
+.pills { display:flex; flex-wrap:wrap; gap:10px; }
+.pills a { padding:7px 16px; border-radius:99px; color:#fff; text-decoration:none; background:hsl(var(--h) 42% 34%); }
+.pills a:hover { background:hsl(var(--h) 42% 28%); }
+.letters { display:flex; flex-wrap:wrap; gap:6px; }
+.letters button { min-width:36px; padding:4px 8px; border-radius:8px; }
+#pick { background:var(--card); border:2px solid hsl(var(--h) 45% 50%); border-radius:14px; padding:18px 22px; margin-bottom:22px; }
+#pick:empty { display:none; }
+.stars { --on:#b7791f; white-space:nowrap; color:transparent; background-clip:text; -webkit-background-clip:text;
+  background-image:linear-gradient(90deg, var(--on) var(--p), var(--empty) var(--p)); }
+@media (prefers-color-scheme: dark) { .stars { --on:#f0b94a; } }
+@media (max-width:700px) { input { margin-left:0; flex:1 1 200px; } }
+@media (max-width:540px) {
+  nav { gap:6px; }
+  nav a { padding:6px 13px; }
+  .grid { grid-template-columns:1fr 1fr; gap:10px; }
+  .shelf { grid-template-columns:repeat(3,1fr); gap:18px 12px; }
+  .tile { font-size:.78rem; }
+  .genre small { font-size:.72rem; }
+  .book { display:block; }
+  .book > .cover { float:left; width:96px; margin:0 16px 12px 0; }
+  .book p { clear:both; }
+  #sheet-body { padding:20px; }
+  .genre { height:190px; padding:14px 10px 0 20px; }
+  .genre .big { font-size:1.15rem; }
+  .fan { left:18px; right:8px; top:88px; }
+  input { margin-left:0; flex:1 0 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="#genres"><img class="logo" src="__ICON__" alt="">Quelivre</a></h1>
+  <div class="soft" id="stats"></div>
+  <nav>
+    <span id="tabs" style="display:contents"></span>
+    <input id="q" type="search" placeholder="Titre, auteur ou série…" aria-label="Rechercher">
+  </nav>
+</header>
+<main id="view"></main>
+<div id="status" role="status"></div>
+<div id="toast" role="status"></div>
+<input id="import" type="file" accept=".json,application/json" hidden>
+<dialog id="sheet" aria-labelledby="sheet-title"><div id="sheet-body"></div></dialog>
+<script>
+// Un livre : {id, file, title, authors[], series, index, genres[], summary, cover, rating: {note, votes, oeuvre}}
+const BOOKS = __DATA__;
+
+// ---------------------------------------------------------------- Réglages
+const HUES = {SF: 215, Policier: 355, Fantasy: 145, Fantastique: 270, Thriller: 20, Roman: 40, Jeunesse: 190,
+  'Non-fiction': 85, 'Fantasy urbaine': 300, Romance: 330, Terreur: 0, Anticipation: 240, Historique: 55,
+  Aventure: 165, Espionnage: 205, Nouvelle: 285, Humour: 70, 'Non classé': 225};
+const CARDS = 8;      // genres affichés en cartes ; les suivants en pastilles
+const TOP = 12;       // « mieux notés » : rangées pleines à 6, 4, 3 ou 2 colonnes
+const RESULTS = 200;  // résultats de recherche affichés
+const PRIOR = 20;     // votes fictifs à la note moyenne : une note portée par peu de votes pèse moins
+
+// Filtres appliqués partout, recherche comprise. Ex. : b => b.rating. Les livres lus n'en sont pas :
+// ils restent trouvables, seules les suggestions les écartent (voir unread).
+const FILTERS = [];
+const library = () => BOOKS.filter(b => FILTERS.every(keep => keep(b)));
+
+// ---------------------------------------------------------------- Outils
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const norm = s => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+  .replace(/[’‘]/g, "'").replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+const compare = (a, b) => a.localeCompare(b, 'fr');
+const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
+const decode = s => { try { return decodeURIComponent(s); } catch { return ''; } };
+const hue = g => Object.hasOwn(HUES, g) ? HUES[g] : [...g].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+
+// ---------------------------------------------------------------- Données
+function groupBy(books, keysOf) {
+  const map = new Map();
+  for (const b of books) for (const k of keysOf(b)) map.has(k) ? map.get(k).push(b) : map.set(k, [b]);
+  return map;
+}
+const byGenre = books => groupBy(books, b => b.genres);
+const byAuthor = books => groupBy(books, b => b.authors);
+const bySeries = books => groupBy(books, b => b.series ? [b.series] : []);
+const bookOrder = (a, b) => compare(a.series || '', b.series || '') || (a.index ?? 0) - (b.index ?? 0) || compare(a.title, b.title);
+const surname = name => name.split(' ').at(-1);
+const bySurname = (a, b) => compare(surname(a), surname(b)) || compare(a, b);
+
+// Livres par lesquels commencer : hors série, ou premier tome (préquelles 0 et 0,5 évitées si possible)
+function entryPoints(books) {
+  const firsts = [...bySeries(books).values()].map(l => { l.sort(bookOrder); return l.find(b => b.index >= 1) || l[0]; });
+  return [...books.filter(b => !b.series), ...firsts];
+}
+// ---------------------------------------------------------------- Livres lus
+// Gardés dans ce navigateur : {id: {title, author, file, date}}. Titre, auteur et fichier servent à
+// retrouver un livre dont l'id a changé après une correction.
+const STORE = 'livres-lus';
+const find = id => BOOKS.find(b => b.id === id);
+let readBooks = {};
+let saved = true;     // faux si le navigateur refuse d'enregistrer : la liste ne vit alors qu'en mémoire
+let damaged = false;  // vrai si la liste enregistrée était abîmée
+let copyName;         // nom de la copie de l'original abîmé
+let uncopied = null;  // original abîmé qui n'a pas encore pu être copié
+const validEntry = e => ['title', 'author', 'date'].every(k => typeof e?.[k] === 'string');
+readBooks = loadRead();
+
+function loadRead() {
+  let raw, data;
+  try { raw = localStorage.getItem(STORE); } catch { saved = false; }
+  if (!saved) return readBooks;
+  if (raw === null) return {};
+  try { data = JSON.parse(raw); } catch {}
+  const isList = data && typeof data === 'object' && !Array.isArray(data);
+  const valid = isList ? Object.entries(data).filter(([, e]) => validEntry(e)) : [];
+  if (!isList || valid.length < Object.keys(data).length) {
+    damaged = true;
+    keepCopy(raw);
+  }
+  return relink(Object.fromEntries(valid));
+}
+// Copie l'original d'une liste abîmée. Tant que c'est impossible, saveRead() n'écrit rien par-dessus.
+function keepCopy(raw) {
+  try {
+    const copies = Object.keys(localStorage).filter(k => k.startsWith(STORE + '.secours'));
+    copyName = copies.find(k => localStorage.getItem(k) === raw);
+    if (!copyName) {
+      const name = STORE + '.secours' + (copies.length ? '.' + Date.now() : '');
+      localStorage.setItem(name, raw);
+      copyName = name;
+    }
+    uncopied = null;
+  } catch {
+    uncopied = raw;
+    saved = false;
+  }
+}
+function relink(entries) {
+  const same = (e, b) => b.file === e.file || (norm(b.title) === norm(e.title) && norm(b.authors[0]) === norm(e.author));
+  return Object.fromEntries(Object.entries(entries).map(([id, e]) => [find(id) ? id : BOOKS.find(b => same(e, b))?.id ?? id, e]));
+}
+function saveRead() {
+  if (uncopied !== null) keepCopy(uncopied);
+  if (uncopied !== null) {
+    toast("Rien n'est enregistré : ta liste est abîmée et le navigateur ne peut pas en garder une copie. Détails dans l'onglet Lus.");
+    return false;
+  }
+  try { localStorage.setItem(STORE, JSON.stringify(readBooks)); saved = true; }
+  catch { saved = false; toast("Impossible d'enregistrer : ta liste sera perdue en quittant la page. Exporte-la depuis l'onglet Lus."); }
+  return saved;
+}
+const isRead = b => Object.hasOwn(readBooks, b.id);
+const unread = books => books.filter(b => !isRead(b));
+function toggleRead(b) {
+  readBooks = loadRead();  // un autre onglet a pu modifier la liste
+  if (isRead(b)) delete readBooks[b.id];
+  else readBooks[b.id] = {title: b.title, author: b.authors[0], file: b.file, date: new Date().toISOString()};
+  saveRead();
+}
+function exportRead() {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(readBooks, null, 1)], {type: 'application/json'}));
+  link.download = 'lus.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+function forgetMissing() {
+  readBooks = Object.fromEntries(Object.entries(loadRead()).filter(([id]) => find(id)));
+  saveRead();
+}
+async function importRead(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    const valid = Object.entries(data).filter(([, e]) => validEntry(e));
+    if (Array.isArray(data) || !valid.length) throw new Error();
+    const before = Object.keys(readBooks = loadRead()).length;
+    readBooks = {...relink(Object.fromEntries(valid)), ...readBooks};  // complète la liste, n'efface rien
+    const done = saveRead();
+    render();
+    if (!done) return;
+    const added = Object.keys(readBooks).length - before;
+    toast(added ? `${plural(added, 'livre')} ajouté${added > 1 ? 's' : ''} à la liste.` : 'Ces livres étaient déjà dans la liste.');
+  } catch { toast("Ce fichier n'est pas un export de livres lus."); }
+}
+
+const inGenre = (books, g) => books.filter(b => b.genres.includes(g));
+
+const rated = BOOKS.filter(b => b.rating);
+const mean = rated.reduce((sum, b) => sum + b.rating.note, 0) / (rated.length || 1);
+const score = ({rating: r}) => (r.note * r.votes + mean * PRIOR) / (r.votes + PRIOR);
+const suggestions = g => inGenre(entryPoints(unread(library())), g);  // candidats au tirage
+function topRated(g) {
+  // Série déjà commencée : seulement le prochain tome à lire, jamais un tome plus lointain
+  const started = new Set(library().filter(b => b.series && isRead(b)).map(b => b.series));
+  const next = new Set(entryPoints(unread(library())));
+  return inGenre(entryPoints(unread(library()).filter(b => b.rating)), g).filter(b => !started.has(b.series) || next.has(b))
+    .sort((a, b) => score(b) - score(a)).slice(0, TOP);
+}
+
+// ---------------------------------------------------------------- Morceaux de HTML
+const byline = b => b.authors.join(', ');
+const tome = b => b.index != null ? 'tome ' + String(b.index).replace('.', ',') : '';
+const seriesLine = b => [b.series, tome(b)].filter(Boolean).join(', ');
+const note = b => b.rating.note.toFixed(1).replace('.', ',');
+const stars = b => `<span class="stars" aria-hidden="true" style="--p:${b.rating.note * 20}%">★★★★★</span> ${note(b)}`;
+const rating = b => b.rating
+  ? `<div>${stars(b)} <span class="soft">· ${plural(b.rating.votes, 'vote')}</span></div><div class="soft">Œuvre notée : ${esc(b.rating.oeuvre)}</div>`
+  : rated.length ? `<div class="soft">Pas assez d'avis pour une note.</div>` : '';  // aucune note du tout : on n'en parle pas
+const blank = title => `<span class="cover none" aria-hidden="true">${esc(title)}</span>`;
+const cover = b => b.cover ? `<img class="cover" src="covers/${b.cover}" alt="" loading="lazy" data-t="${esc(b.title)}">` : blank(b.title);
+const tile = (b, sub) => `<button class="tile${isRead(b) ? ' read' : ''}" data-book="${b.id}">${cover(b)}${isRead(b) ? '<span class="badge">✓ Lu</span>' : ''}<span class="clamp"><b>${esc(b.title)}</b></span>
+  <span class="clamp soft">${esc(sub)}</span>${b.rating ? `<span>${stars(b)}</span>` : ''}</button>`;
+const shelf = (books, sub) => `<div class="shelf">${books.map(b => tile(b, sub(b))).join('')}</div>`;
+const searchLink = text => `<button class="link" data-search="${esc(text)}">${esc(text)}</button>`;
+const detail = (b, titleId = '') => `<div class="book">${cover(b)}<div><div class="big" id="${titleId}">${esc(b.title)}</div>
+  <div>${b.authors.map(searchLink).join(', ')}</div>
+  ${b.series ? `<div>${searchLink(b.series)}${tome(b) ? ', ' + esc(tome(b)) : ''}</div>` : ''}
+  ${rating(b)}<p class="soft">${esc(b.summary || 'Pas de résumé.')}</p>
+  <button class="mark${isRead(b) ? ' done' : ''}" data-read="${b.id}">${isRead(b) ? '✓ Lu · annuler' : 'Marquer comme lu'}</button></div></div>`;
+
+// Groupes repliables : les livres ne sont dessinés qu'à l'ouverture, et l'état survit à un nouveau rendu
+const groups = new Map();
+const opened = new Set();
+const groupShelf = g => shelf(g.books, g.isSeries ? tome : seriesLine);
+function groupList(map, isSeries) {
+  return [...map].sort((a, b) => (isSeries ? compare : bySurname)(a[0], b[0])).map(([name, books]) => {
+    const id = `${location.hash} ${isSeries} ${name}`, open = opened.has(id);
+    const group = {books: [...books].sort(bookOrder), isSeries};
+    groups.set(id, group);
+    const who = isSeries ? ` <span class="soft">${esc([...byAuthor(books).keys()].slice(0, 2).join(', '))}</span>` : '';
+    return `<details class="group" data-group="${esc(id)}"${open ? ' open' : ''}><summary>${cover(group.books[0])}
+      <span class="name">${esc(name)}${who}</span><span class="soft">${plural(books.length, 'livre')}</span></summary>${open ? groupShelf(group) : ''}</details>`;
+  }).join('');
+}
+// Longue liste découpée par initiale, avec une barre de lettres
+function lettered(map, isSeries) {
+  const initial = name => { const c = norm(isSeries ? name : surname(name))[0].toUpperCase(); return /[A-Z]/.test(c) ? c : '#'; };
+  const letters = [...groupBy([...map], ([name]) => [initial(name)])].sort((a, b) => compare(a[0], b[0]));
+  return `<div class="letters" role="group" aria-label="Aller à la lettre">${letters.map(([l]) => `<button data-letter="${l}">${l}</button>`).join('')}</div>`
+    + letters.map(([l, entries]) => `<h3 id="letter-${l}">${l}</h3>` + groupList(new Map(entries), isSeries)).join('');
+}
+
+// ---------------------------------------------------------------- Vues
+function genresView() {
+  const all = [...byGenre(library())].sort((a, b) => b[1].length - a[1].length);
+  const link = g => `style="--h:${hue(g)}" href="#genre/${encodeURIComponent(g)}"`;
+  const cards = all.slice(0, CARDS).map(([g, books]) => {
+    // Trois couvertures d'auteurs différents, les mieux notées d'abord
+    const faces = [...topRated(g), ...books].filter((b, i, l) => b.cover && l.findIndex(x => x.authors[0] === b.authors[0]) === i).slice(0, 3);
+    const series = bySeries(books).size;
+    return `<a class="genre" ${link(g)}><span class="big">${esc(g)}</span>
+      <small>${plural(books.length, 'livre')}${series ? ' · ' + plural(series, 'série') : ''}</small>
+      <span class="fan">${[faces[1], faces[0], faces[2]].filter(Boolean).map(cover).join('')}</span></a>`;
+  });
+  const others = all.slice(CARDS).map(([g, books]) => `<a ${link(g)}>${esc(g)} · ${books.length}</a>`);
+  return `<h2>Qu'est-ce qui te tente ?</h2><div class="grid">${cards.join('')}</div>`
+    + (others.length ? `<h2>Autres genres</h2><div class="pills">${others.join('')}</div>` : '');
+}
+
+let picked;  // dernier tirage : {genre, book}
+function genreView(g) {
+  const books = inGenre(library(), g);
+  if (!books.length) return genresView();
+  const top = topRated(g), series = bySeries(books), alone = books.filter(b => !b.series);
+  return `<div class="bar"><h2>${esc(g)}</h2><button data-pick="${esc(g)}"><span aria-hidden="true">🎲</span> Propose-moi un livre</button></div>
+    <div id="pick" aria-live="polite" style="--h:${hue(g)}">${picked?.genre === g ? detail(picked.book) : ''}</div>
+    ${top.length ? '<h3>Les mieux notés</h3>' + shelf(top, byline) : ''}
+    ${series.size ? `<h3>Séries (${series.size})</h3>` + groupList(series, true) : ''}
+    ${alone.length ? `<h3>Hors série, par auteur (${plural(alone.length, 'livre')})</h3>` + groupList(byAuthor(alone), false) : ''}`;
+}
+
+const authorsView = () => { const map = byAuthor(library()); return `<h2>Auteurs (${map.size})</h2>` + lettered(map, false); };
+const seriesView = () => { const map = bySeries(library()); return `<h2>Séries (${map.size})</h2>` + lettered(map, true); };
+
+function readView() {
+  const books = library().filter(isRead).sort((a, b) => compare(readBooks[b.id].date, readBooks[a.id].date));
+  const missing = Object.keys(readBooks).filter(id => !find(id)).length;
+  return `<div class="bar"><h2>Lus (${books.length})</h2><div class="pills">
+      <button data-action="export"${Object.keys(readBooks).length ? '' : ' disabled'}>Exporter</button><button data-action="import">Importer</button></div></div>
+    ${books.length ? `<div class="all-read">${shelf(books, byline)}</div>` : '<p>Aucun livre lu pour l\'instant. Ouvre la fiche d\'un livre et choisis « Marquer comme lu » : il ne te sera plus proposé.</p>'}
+    ${missing ? `<p class="soft note">${plural(missing, 'livre')} de la liste ${missing > 1 ? 'ne sont' : 'n\'est'} plus dans la bibliothèque (toujours dans l'export).
+      <button class="link" data-action="forget">Retirer de la liste</button></p>` : ''}
+    ${damaged ? `<p class="note">La liste enregistrée était abîmée : ce qui était lisible a été repris. ${uncopied === null
+      ? `L'original est gardé dans le navigateur (clé « ${esc(copyName)} »).`
+      : "L'original n'a pas pu être copié, sans doute faute de place : pour ne pas l'écraser, rien n'est enregistré pour l'instant. Exporte ta liste avant de quitter la page."}</p>` : ''}
+    <p class="soft note">La liste est gardée dans ce navigateur seulement. Exporte-la de temps en temps pour ne pas la perdre.</p>`;
+}
+
+function searchView(q) {
+  const words = norm(q).split(/\s+/);
+  const found = library().filter(b => { const text = norm([b.title, ...b.authors, b.series || ''].join(' ')); return words.every(w => text.includes(w)); });
+  return `<h2>${plural(found.length, 'résultat')}</h2>`
+    + (found.length ? shelf(found.sort(bookOrder).slice(0, RESULTS), byline) : '<p class="soft">La recherche porte sur les titres, les auteurs et les séries. Pour un genre, passe par l\'onglet Genres.</p>')
+    + (found.length > RESULTS ? `<p class="soft">${RESULTS} premiers affichés, précise la recherche.</p>` : '');
+}
+
+// Ajouter une vue : une fonction ci-dessus et une ligne ici. Avec `label`, elle a son onglet.
+const VIEWS = {
+  genres: {label: 'Genres', render: genresView},
+  genre: {tab: 'genres', render: genreView},
+  auteurs: {label: 'Auteurs', render: authorsView},
+  series: {label: 'Séries', render: seriesView},
+  lus: {label: 'Lus', render: readView},
+};
+
+let shown;  // vue et recherche actuellement dessinées
+function render() {
+  const [name, arg = ''] = location.hash.slice(1).split('/');
+  const page = Object.hasOwn(VIEWS, name) ? name : 'genres';
+  const q = $('#q').value.trim();
+  shown = location.hash + ' ' + $('#q').value;
+  groups.clear();
+  $('#view').innerHTML = q ? searchView(q) : VIEWS[page].render(decode(arg));
+  const tab = q ? null : VIEWS[page].tab || page;
+  for (const a of $('#tabs').children) {
+    a.classList.toggle('on', a.hash === '#' + tab);
+    a.hash === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  }
+  const count = library().filter(isRead).length;
+  $('#stats').textContent = [plural(BOOKS.length, 'livre'), plural(byAuthor(BOOKS).size, 'auteur'), plural(bySeries(BOOKS).size, 'série'), count && plural(count, 'lu')].filter(Boolean).join(' · ');
+  $('#status').textContent = q ? $('#view h2').textContent : '';
+}
+
+// ---------------------------------------------------------------- Actions
+const sheet = $('#sheet');
+const focusTitle = () => { const title = $('#view h2'); title.tabIndex = -1; title.focus({preventScroll: true}); };
+let openedFrom;  // groupe de la tuile qui a ouvert la fiche
+let toastTimer;
+function toast(text) {
+  (sheet.open ? sheet : document.body).append($('#toast'));  // au-dessus de la fiche si elle est ouverte
+  $('#toast').textContent = text;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('#toast').textContent = ''; }, 5000);
+}
+
+// L'historique retient la recherche et la fiche ouverte : {q, sheet}. L'adresse (#...) retient la vue.
+function restore() {
+  const {q = '', sheet: id} = history.state || {};
+  $('#q').value = q;
+  if (shown !== location.hash + ' ' + q) render();
+  const book = id && find(id);  // absent si le livre a été retiré depuis
+  if (!book) return sheet.close();
+  $('#sheet-body').innerHTML = `<form method="dialog"><button aria-label="Fermer">✕</button></form>${detail(book, 'sheet-title')}`;
+  if (!sheet.open) sheet.showModal();
+}
+function navigate(hash, q = '') {
+  if (hash !== location.hash || q !== $('#q').value) history.pushState({q}, '', hash || '#genres');
+  restore();
+  scrollTo(0, 0);
+}
+addEventListener('popstate', restore);
+sheet.addEventListener('close', () => {
+  document.body.append($('#toast'));
+  // Si la vue a été redessinée, le navigateur ne retrouve plus la tuile : on rend le focus nous-mêmes
+  const active = document.activeElement;
+  if (active === document.body || sheet.contains(active)) {
+    const id = sheet.querySelector('[data-read]')?.dataset.read;
+    const tiles = [...document.querySelectorAll(`#view [data-book="${id}"]`)].filter(t => !t.closest('details:not([open])'));
+    const target = tiles.find(t => t.closest('details')?.dataset.group === openedFrom) || tiles[0] || $('#view h2');
+    target.matches('h2') ? focusTitle() : target.focus({preventScroll: true});
+  }
+  if (history.state?.sheet) history.back();
+});
+
+let pressed;
+document.addEventListener('mousedown', e => { pressed = e.target; });
+document.addEventListener('click', e => {
+  if (e.target === sheet) return pressed === sheet && sheet.close();  // clic à côté de la fiche, pas une sélection qui déborde
+  const el = e.target.closest('[data-book], [data-search], [data-pick], [data-letter], [data-read], [data-action], a[href^="#"]');
+  if (!el || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const {book, search: text, pick, letter, read, action} = el.dataset;
+  if (book) { openedFrom = el.closest('details')?.dataset.group; history.pushState({q: $('#q').value, sheet: book}, ''); restore(); }
+  else if (text) navigate(location.hash, text);
+  else if (letter) document.getElementById('letter-' + letter).scrollIntoView();
+  else if (pick) {
+    const pool = suggestions(pick);
+    picked = pool.length ? {genre: pick, book: pool[Math.floor(Math.random() * pool.length)]} : null;
+    $('#pick').innerHTML = picked ? detail(picked.book) : 'Plus rien à te proposer dans ce genre : tu as tout lu !';
+  }
+  else if (read) {
+    toggleRead(find(read));
+    render();
+    if (sheet.open) restore();
+    (sheet.open ? sheet : $('#pick')).querySelector('[data-read]').focus({preventScroll: true});
+  }
+  else if (action === 'export') exportRead();
+  else if (action === 'forget') { forgetMissing(); render(); focusTitle(); }
+  else if (action === 'import') $('#import').click();
+  else { e.preventDefault(); navigate(el.hash); }
+});
+document.addEventListener('toggle', e => {
+  const el = e.target, id = el.dataset?.group;
+  if (!id) return;
+  el.open ? opened.add(id) : opened.delete(id);
+  if (el.open && !el.querySelector('.shelf')) el.insertAdjacentHTML('beforeend', groupShelf(groups.get(id)));
+}, true);
+// Image absente (dossier covers/ non copié) : le titre à la place
+document.addEventListener('error', e => { if (e.target.dataset?.t) e.target.outerHTML = blank(e.target.dataset.t); }, true);
+$('#q').addEventListener('input', () => {
+  render();
+  try { history.replaceState({q: $('#q').value}, ''); } catch {}  // certains navigateurs limitent la cadence
+});
+$('#import').addEventListener('change', e => { if (e.target.files[0]) importRead(e.target.files[0]); e.target.value = ''; });
+addEventListener('storage', e => { if (e.key === STORE) { readBooks = loadRead(); render(); } });  // autre onglet
+
+$('#tabs').innerHTML = Object.entries(VIEWS).filter(([, v]) => v.label).map(([k, v]) => `<a href="#${k}">${v.label}</a>`).join('');
+restore();
+if (damaged) toast('Ta liste de livres lus était abîmée. Détails dans l\'onglet Lus.');
+</script>
+</body>
+</html>

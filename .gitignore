@@ -1,0 +1,9 @@
+# Le dépôt ne contient que le code. Livres, notes, corrections et page générée vivent dans le
+# dossier des livres ; ces lignes évitent de les commiter par erreur.
+*.epub
+covers/
+dashboard.html
+notes.json
+reglages.json
+
+__pycache__/
