@@ -42,7 +42,9 @@ commande quand tu ajoutes des livres. `--doublons` liste les livres présents en
 Les genres viennent des étiquettes (*tags*) des epub, et les séries des métadonnées écrites par
 [Calibre](https://calibre-ebook.com) ou de celles d'EPUB 3. Une bibliothèque bien étiquetée donne une
 page bien rangée. **Si tu utilises Calibre**, tes étiquettes et séries ne sont dans les fichiers epub
-qu'après « Intégrer les métadonnées » (*Embed metadata*).
+qu'après « Intégrer les métadonnées » (*Embed metadata*). Plus simple : exporte tes livres avec
+« Enregistrer sur le disque » (*Save to disk*) et donne le dossier obtenu à Quelivre. Les fichiers `.opf`
+et `.jpg` placés à côté de chaque epub, sous le même nom, passent avant le contenu de l'epub.
 
 Pour consulter la page sur un autre appareil, copie `dashboard.html` avec le dossier `covers/`.
 

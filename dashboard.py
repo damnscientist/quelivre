@@ -7,6 +7,8 @@ Usage : python3 dashboard.py [dossier] [--doublons]
 Tests : python3 -m doctest dashboard.py
 
 Le dossier des livres contient aussi, tous facultatifs ou générés :
+    livre.opf, livre.jpg   métadonnées et couverture exportées par Calibre à côté de livre.epub,
+                           prioritaires sur le contenu de l'epub
     notes.json       notes des lecteurs (voir add_ratings)
     reglages.json    corrections propres à cette bibliothèque (voir load_settings)
     dashboard.html   la page générée
@@ -38,7 +40,7 @@ GENRES = {
     "Noir": "Policier", "Roman noir": "Policier",
     "Suspense": "Thriller",
     "Policier Historique": "Policier", "Romance historique": "Romance",
-    "Sentimental": "Romance", "Erotique": "Romance",
+    "Sentimental": "Romance", "Erotique": "Romance", "Érotique": "Romance",
     "Littérature": "Roman", "Littérature japonaise": "Roman",
     "Littérature américaine": "Roman", "Littérature étrangère": "Roman",
     **dict.fromkeys(["Développement personnel", "Santé", "Psychologie", "Essai",
@@ -170,12 +172,28 @@ def read_entry(z, name):
 
 
 def read_metadata(path):
-    """Métadonnées brutes d'un epub."""
-    meta = {"title": None, "description": "", "subjects": [], "creators": [], "series": None, "index": None}
+    """Métadonnées brutes d'un livre. Les fichiers .opf et .jpg exportés par Calibre passent avant l'epub."""
+    opf, jpg = path.with_suffix(".opf"), path.with_suffix(".jpg")
+    meta = parse_package(opf.read_bytes()) if opf.is_file() else read_epub(path)
+    if jpg.is_file():
+        meta["cover"] = jpg.name
+    elif opf.is_file():
+        meta["cover"] = read_epub(path)["cover"]
+    return meta
+
+
+def read_epub(path):
+    """Métadonnées contenues dans l'epub ; `cover` est un chemin dans l'epub."""
     with zipfile.ZipFile(path) as z:
         container = ET.fromstring(read_entry(z, "META-INF/container.xml"))
         opf = next(e for e in container.iter() if e.tag.endswith("rootfile")).get("full-path")
-        package = ET.fromstring(read_entry(z, opf))
+        return parse_package(read_entry(z, opf), opf)
+
+
+def parse_package(xml, opf=""):
+    """Métadonnées d'un fichier OPF, `opf` étant son chemin dans l'epub."""
+    meta = {"title": None, "description": "", "subjects": [], "creators": [], "series": None, "index": None}
+    package = ET.fromstring(xml)
     items, cover_id, cover_href = {}, None, None
     for e in package.iter():
         tag, text = e.tag.split("}")[-1], (e.text or "").strip()
@@ -225,7 +243,7 @@ def read_book(path, folder, settings):
         "index": volume(meta["index"]) if series else None,
         "genres": list(dict.fromkeys(filter(None, (settings["genres"].get(s, s) for s in meta["subjects"])))),
         "summary": summary(meta["description"]),
-        "cover": meta["cover"],  # chemin dans l'epub, remplacé par la vignette
+        "cover": meta["cover"],  # .jpg voisin ou chemin dans l'epub, remplacé par la vignette
     }
     return book | settings["livres"].get(path.name, {})
 
@@ -310,15 +328,21 @@ def add_ratings(books, folder):
 
 def thumbnail(folder, file, cover):
     """Écrit la vignette de couverture si nécessaire et renvoie son nom de fichier."""
-    source = folder / file
+    epub = folder / file
+    jpg = epub.with_suffix(".jpg")
+    source = jpg if jpg.is_file() else epub
     out = folder / "covers" / (hashlib.md5(file.encode()).hexdigest()[:12] + ".webp")
     if not cover:
         return None
     if not Image or (out.exists() and out.stat().st_mtime >= source.stat().st_mtime):
         return out.name if out.exists() else None
     try:
-        with zipfile.ZipFile(source) as z:
-            image = Image.open(io.BytesIO(read_entry(z, cover))).convert("RGB")
+        if source == jpg:
+            data = jpg.read_bytes()
+        else:
+            with zipfile.ZipFile(epub) as z:
+                data = read_entry(z, cover)
+        image = Image.open(io.BytesIO(data)).convert("RGB")
         image.thumbnail((300, 450))
         partial = out.with_suffix(".tmp")  # jamais de vignette à moitié écrite
         image.save(partial, "WEBP", quality=72)

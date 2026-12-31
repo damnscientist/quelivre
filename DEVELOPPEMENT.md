@@ -17,7 +17,7 @@ Tests : `python3 -m doctest dashboard.py`
 |---|---|
 | Changer les regroupements de genres par défaut | `GENRES` dans `dashboard.py` |
 | Changer la couleur d'un genre | `HUES` dans `template.html` |
-| Ajouter une donnée par livre (année, taille…) | `read_metadata()` puis `read_book()` |
+| Ajouter une donnée par livre (année, taille…) | `parse_package()` puis `read_book()` |
 | Filtrer partout, recherche comprise | une fonction dans `FILTERS` (`template.html`) |
 | Changer ce qui est proposé | `suggestions()` (tirage) et `topRated()` (mieux notés) dans `template.html` |
 | Ajouter une vue ou un onglet | une fonction et une ligne dans `VIEWS` |
@@ -38,6 +38,8 @@ position dans la liste. Corriger un titre ou un auteur change son `id`.
 - **Le code et les livres sont séparés.** Notes et corrections sont propres à une bibliothèque : elles vivent
   avec elle, pas dans le dépôt.
 - **Les corrections vont dans une table, pas dans les epub**, qui ne sont jamais écrits.
+- **Un `.opf` ou un `.jpg` voisin passe avant l'epub** : c'est ce que Calibre exporte, donc la version
+  corrigée par l'utilisateur, alors que l'epub peut garder d'anciennes métadonnées.
 - **Les doublons sont fusionnés à l'affichage seulement** : même titre et mêmes auteurs, sauf si les numéros
   de tome diffèrent.
 - **« Les mieux notés » pondère par le nombre de votes** : une note portée par peu de votes est ramenée vers
